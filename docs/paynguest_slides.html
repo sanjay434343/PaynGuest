@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaynGuest — App & Architecture Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --yellow: #fde68a;
+      --green: #10b981;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      height: 54px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 4px 12px;
+      border-radius: 10px;
+    }
+    .doc-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary { background: var(--yellow); border-color: #fcd34d; }
+    .btn-primary:hover { background: #fcd34d; }
+
+    .workspace { flex: 1; display: flex; min-height: 0; }
+    .filmstrip {
+      width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .filmstrip.hidden { display: none; }
+    .thumb {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .thumb:hover { border-color: #cbd5e1; }
+    .thumb.active { border-color: var(--ink); background: #fffbeb; }
+    .thumb-num { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+    .thumb-title { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 15% 15%, #fef9c3 0%, transparent 40%),
+                  radial-gradient(circle at 85% 85%, #e0f2fe 0%, transparent 45%),
+                  var(--bg);
+      min-width: 0;
+    }
+    .slide {
+      width: 100%;
+      max-width: 980px;
+      aspect-ratio: 16 / 9;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      padding: 38px 48px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(32px, 4.2vw, 52px);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(24px, 2.8vw, 34px);
+      line-height: 1.15;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .highlight {
+      background: var(--yellow);
+      padding: 2px 12px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+    .subtitle {
+      font-size: 15.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 700px;
+      margin-top: 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 6px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 6px; }
+
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .card h3 {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p, .card li { font-size: 12.5px; color: #475569; line-height: 1.5; }
+    .card ul { padding-left: 16px; }
+    .pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--yellow);
+      color: var(--ink);
+    }
+    .pill-green { background: #dcfce7; color: #166534; }
+
+    /* Flow Diagrams */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .flow-step {
+      flex: 1;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flow-step.accent { background: #fffbeb; border-color: #fcd34d; }
+    .flow-num { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .flow-title { font-size: 13px; font-weight: 700; margin: 4px 0; }
+    .flow-desc { font-size: 11.5px; color: #475569; line-height: 1.4; }
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* Interactive Architecture */
+    .arch-layers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+    .arch-node {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .arch-node:hover { border-color: #94a3b8; transform: translateY(-2px); }
+    .arch-node.selected { border-color: var(--ink); background: #fffbeb; }
+    .arch-node .tag { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .arch-node .name { font-size: 13.5px; font-weight: 700; margin-top: 4px; }
+    .arch-detail {
+      margin-top: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.55;
+    }
+
+    code {
+      background: #e2e8f0;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .nav-bar { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+    .counter { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 68px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">PaynGuest</span>
+      <span class="doc-title">Architecture &amp; Engineering Deck</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn" id="toggleSidebarBtn">Slides Panel</button>
+      <button class="btn btn-primary" id="presentBtn">Present (F)</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="filmstrip" id="filmstrip"></aside>
+
+    <main class="stage-wrap">
+      <!-- Slide 1: Starting Page -->
+      <section class="slide active" data-title="Welcome • PaynGuest">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Product &amp; System Architecture</div>
+          <h1>Find a PG that <span class="highlight">feels like home.</span></h1>
+          <p class="subtitle">
+            A minimal, high-speed Flutter platform connecting tenants with verified paying guest stays—engineered for low database usage, offline resilience, and real-time push &amp; email automation.
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3><span class="pill">Tenants</span> Smart Discovery</h3>
+            <p>MapLibre GL exploration, 15 km nearby radius, side-by-side PG comparison, and instant owner calls.</p>
+          </div>
+          <div class="card">
+            <h3><span class="pill">Owners</span> Multi-PG CRUD</h3>
+            <p>Manage multiple PG listings with mandatory photo validation and privacy-safe analytics.</p>
+          </div>
+          <div class="card">
+            <h3><span class="pill pill-green">Cloud</span> Low-Cost Scale</h3>
+            <p>Cursor pagination, Hive local caching, offline write queues, and Vercel serverless dispatch.</p>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PaynGuest • Flutter + Firebase + Vercel</span>
+          <span>Use ← / → or Space to navigate</span>
+        </div>
+      </section>
+
+      <!-- Slide 2: Problem & Solution -->
+      <section class="slide" data-title="Problem & Solution">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Why PaynGuest</div>
+          <h2>Solving <span class="highlight">PG discovery</span> without middlemen.</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>The Problem</h3>
+              <ul>
+                <li><strong>Unverified Listings:</strong> Outdated photos, hidden charges, and unclear amenities.</li>
+                <li><strong>Broker Friction:</strong> Extra commissions and slow manual follow-ups.</li>
+                <li><strong>Poor Comparison:</strong> Hard to compare rent, food, AC, and distance side-by-side.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>The PaynGuest Solution</h3>
+              <ul>
+                <li><strong>Verified &amp; Transparent:</strong> Mandatory real photos, clear rent ranges, and amenity tags.</li>
+                <li><strong>Direct Owner Contact:</strong> One-tap call and map navigation straight to the PG.</li>
+                <li><strong>Instant Alerts:</strong> Tenants receive push notifications &amp; deep-link straight to new PGs.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Minimalist UI • Zero clutter</span>
+          <span>Slide 2</span>
+        </div>
+      </section>
+
+      <!-- Slide 3: Dual-Role System -->
+      <section class="slide" data-title="Dual-Role Experience">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Role-Based Access</div>
+          <h2>Two tailored experiences, <span class="highlight">one codebase.</span></h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Tenant / User Role (<code>UserRole.user</code>)</h3>
+              <ul>
+                <li><strong>Home &amp; Nearby:</strong> Paginated feed + 15 km geolocation filter.</li>
+                <li><strong>Interactive Map:</strong> MapLibre GL markers with quick PG preview.</li>
+                <li><strong>Compare PGs:</strong> Multi-select bottom sheet + side-by-side comparison screen.</li>
+                <li><strong>Favourites:</strong> Persistent saved PGs synced with Firestore.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>PG Owner Role (<code>UserRole.pgOwner</code>)</h3>
+              <ul>
+                <li><strong>Owner Dashboard:</strong> Displays all PGs owned by the logged-in owner.</li>
+                <li><strong>Multi-PG CRUD:</strong> Add multiple PGs, edit details, or delete with confirmation.</li>
+                <li><strong>3-Step Wizard:</strong> Basic Info → Room &amp; Amenities → Mandatory Photos &amp; Location.</li>
+                <li><strong>Privacy-Safe Stats:</strong> Aggregate <code>favouriteCount</code> only—no tenant PII.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GoRouter enforces role-based route guards</span>
+          <span>Slide 3</span>
+        </div>
+      </section>
+
+      <!-- Slide 4: Core User Flow Diagram -->
+      <section class="slide" data-title="Core User Flow">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Core Flow Diagram</div>
+          <h2>Tenant <span class="highlight">onboarding &amp; discovery</span> flow</h2>
+          <div class="flow-row">
+            <div class="flow-step">
+              <div class="flow-num">Step 1</div>
+              <div class="flow-title">Splash &amp; Onboarding</div>
+              <div class="flow-desc">4-scene spring-animated intro with synced haptic feedback.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">Step 2</div>
+              <div class="flow-title">Auth &amp; Profile</div>
+              <div class="flow-desc">Email/Password or Google Sign-In (always prompts account picker).</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step accent">
+              <div class="flow-num">Step 3</div>
+              <div class="flow-title">User Home &amp; Map</div>
+              <div class="flow-desc">Paginated PG cards, 15 km nearby filter, &amp; MapLibre GL view.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">Step 4</div>
+              <div class="flow-title">Compare &amp; Details</div>
+              <div class="flow-desc">Side-by-side comparison, favourite toggle, &amp; direct owner call.</div>
+            </div>
+          </div>
+          <div class="arch-detail" style="margin-top:16px;">
+            <strong>Route Guarding:</strong> <code>AppRouter</code> listens to <code>AppStateProvider</code> and automatically redirects based on <code>splashCompleted</code>, <code>onboardingCompleted</code>, <code>isAuthenticated</code>, <code>isEmailVerified</code>, <code>permissionsGranted</code>, and <code>selectedRole</code>.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>GoRouter • Declarative navigation</span>
+          <span>Slide 4</span>
+        </div>
+      </section>
+
+      <!-- Slide 5: Core Owner Flow Diagram -->
+      <section class="slide" data-title="Core Owner Flow">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Core Flow Diagram</div>
+          <h2>Owner <span class="highlight">multi-PG CRUD</span> &amp; dispatch flow</h2>
+          <div class="flow-row">
+            <div class="flow-step">
+              <div class="flow-num">Step 1</div>
+              <div class="flow-title">Owner Dashboard</div>
+              <div class="flow-desc">Loads all PGs matching <code>ownerId == uid</code>.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step accent">
+              <div class="flow-num">Step 2</div>
+              <div class="flow-title">3-Step PG Form</div>
+              <div class="flow-desc">Info, amenities, &amp; mandatory photos (<code>SqzCodec</code>).</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+              <div class="flow-num">Step 3</div>
+              <div class="flow-title">Unique Save</div>
+              <div class="flow-desc">Generates <code>pg_{uid}_{timestamp}</code>; never overwrites.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step accent">
+              <div class="flow-num">Step 4</div>
+              <div class="flow-title">Auto Dispatch</div>
+              <div class="flow-desc">Triggers FCM topic push + HTML email via Vercel API.</div>
+            </div>
+          </div>
+          <div class="arch-detail" style="margin-top:16px;">
+            <strong>Full CRUD:</strong> Owners can add unlimited PGs via the <strong>+ Add PG</strong> FAB, edit any PG individually from its card header, or delete a PG with a confirmation dialog.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Zero-overwrite guarantee</span>
+          <span>Slide 5</span>
+        </div>
+      </section>
+
+      <!-- Slide 6: Interactive Architecture -->
+      <section class="slide" data-title="System Architecture">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Interactive Architecture</div>
+          <h2>Layered <span class="highlight">Flutter + Cloud</span> architecture</h2>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:6px;">Click any layer below to inspect its responsibilities:</p>
+          <div class="arch-layers" id="archLayers">
+            <div class="arch-node selected" data-layer="ui">
+              <div class="tag">Layer 1</div>
+              <div class="name">UI &amp; GoRouter</div>
+            </div>
+            <div class="arch-node" data-layer="state">
+              <div class="tag">Layer 2</div>
+              <div class="name">AppStateProvider</div>
+            </div>
+            <div class="arch-node" data-layer="services">
+              <div class="tag">Layer 3</div>
+              <div class="name">Core Services</div>
+            </div>
+            <div class="arch-node" data-layer="cloud">
+              <div class="tag">Layer 4</div>
+              <div class="name">Firebase &amp; Vercel</div>
+            </div>
+          </div>
+          <div class="arch-detail" id="archDetail">
+            <strong>UI &amp; GoRouter:</strong> Declarative routing across 14+ screens (<code>UserHomeScreen</code>, <code>OwnerHomeScreen</code>, <code>PgMapScreen</code>, <code>PgDetailsScreen</code>, <code>ComparePgsScreen</code>). Minimalist Aurora UI with Playfair Display &amp; Dancing Script.
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Interactive Diagram • Click nodes above</span>
+          <span>Slide 6</span>
+        </div>
+      </section>
+
+      <!-- Slide 7: Low Database Usage -->
+      <section class="slide" data-title="Low Database Usage">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Cost &amp; Performance</div>
+          <h2>Engineered for <span class="highlight">low database usage.</span></h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>1. Cursor-Based Pagination</h3>
+              <p><code>loadPgsPage()</code> fetches small batches using <code>startAfterDocument(_lastPgDoc)</code> instead of reading the entire <code>pgs</code> collection on startup.</p>
+            </div>
+            <div class="card">
+              <h3>2. Local-First Settings (<code>hive_ce</code>)</h3>
+              <p>Onboarding flags, theme mode, last role, and grid columns live in Hive—eliminating redundant Firestore reads on every app launch.</p>
+            </div>
+            <div class="card">
+              <h3>3. Offline <code>WriteQueueService</code></h3>
+              <p>Queues Firestore writes locally and flushes reliably, preventing failed-retry storms and duplicate document writes.</p>
+            </div>
+            <div class="card">
+              <h3>4. <code>SqzCodec</code> Photo Compression</h3>
+              <p>Compresses PG images on-device before storage, drastically reducing bandwidth and cloud storage footprint.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Minimal Firestore reads &amp; writes per session</span>
+          <span>Slide 7</span>
+        </div>
+      </section>
+
+      <!-- Slide 8: Privacy & Security -->
+      <section class="slide" data-title="Privacy & Security">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Trust &amp; Safety</div>
+          <h2>Privacy-first <span class="highlight">by design.</span></h2>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Owner Isolation</h3>
+              <p><code>loadOwnerPg(uid)</code> queries <code>.where('ownerId', isEqualTo: uid)</code> so owners only ever see and manage their own PGs.</p>
+            </div>
+            <div class="card">
+              <h3>Zero PII Exposure</h3>
+              <p>Owners only see the aggregate <code>favouriteCount</code>—tenant names, emails, and phone numbers are never shared.</p>
+            </div>
+            <div class="card">
+              <h3>Explicit Google Picker</h3>
+              <p><code>signInWithGoogle()</code> calls <code>signOut()</code> before <code>signIn()</code> so users always choose their account explicitly.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Firebase Auth + Scoped Firestore Queries</span>
+          <span>Slide 8</span>
+        </div>
+      </section>
+
+      <!-- Slide 9: Real-Time Push & Email -->
+      <section class="slide" data-title="Push & Email Engine">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Vercel Serverless API</div>
+          <h2>Instant <span class="highlight">FCM + HTML Email</span> dispatch</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Automated Dispatch</h3>
+              <ul>
+                <li><code>BackendDispatchService</code> reads <code>BACKEND_API_URL</code> via <code>String.fromEnvironment</code>.</li>
+                <li><code>/api/send-pg-notification</code> broadcasts to FCM topic <code>all_users</code>.</li>
+                <li><code>/api/send-email</code> sends <code>#FDE68A</code>-branded HTML templates (New PG &amp; Availability) without exposing owner contact.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Tap-to-Open Deep Linking</h3>
+              <ul>
+                <li><code>NotificationService</code> handles foreground, background, &amp; cold-start taps.</li>
+                <li>Reads <code>pgId</code> from payload, fetches <code>pgs/{pgId}</code>, and buffers if app is booting.</li>
+                <li>Pushes <code>AppRoutes.pgDetails</code> directly to the exact PG.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>Nodemailer SMTP + Firebase Admin SDK</span>
+          <span>Slide 9</span>
+        </div>
+      </section>
+
+      <!-- Slide 10: Tech Stack -->
+      <section class="slide" data-title="Tech Stack">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Engineering Stack</div>
+          <h2>Modern <span class="highlight">cross-platform</span> stack</h2>
+          <div class="grid-3">
+            <div class="card">
+              <h3>Flutter Client</h3>
+              <ul>
+                <li><code>provider</code> + <code>go_router</code></li>
+                <li><code>hive_ce</code> local storage</li>
+                <li><code>maplibre_gl</code> + <code>geolocator</code></li>
+                <li><code>home_widget</code> &amp; <code>sqz_codec</code></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Firebase Cloud</h3>
+              <ul>
+                <li><code>firebase_auth</code> + Google</li>
+                <li><code>cloud_firestore</code></li>
+                <li><code>firebase_messaging</code></li>
+                <li>Analytics &amp; Crashlytics</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Vercel Backend</h3>
+              <ul>
+                <li>Node.js Serverless Functions</li>
+                <li><code>firebase-admin</code> FCM</li>
+                <li><code>nodemailer</code> HTML templates</li>
+                <li>Deduplicated dispatch</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PaynGuest • Production-ready architecture</span>
+          <span>Slide 10</span>
+        </div>
+      </section>
+
+      <!-- Slide 11: Thank You -->
+      <section class="slide" data-title="Thank You">
+        <div>
+          <div class="slide-kicker"><span class="dot"></span> Wrap Up</div>
+          <h1>Thank <span class="highlight">You.</span></h1>
+          <p class="subtitle">
+            PaynGuest combines a calm, minimal user experience with a cost-efficient, privacy-first cloud architecture.
+          </p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Minimal &amp; Fast</h3>
+            <p>Spring animations, haptic feedback, and clean typography.</p>
+          </div>
+          <div class="card">
+            <h3>Low DB Footprint</h3>
+            <p>Pagination, Hive caching, offline write queue, and image compression.</p>
+          </div>
+          <div class="card">
+            <h3>End-to-End Automated</h3>
+            <p>Multi-PG CRUD with instant FCM deep links and HTML emails.</p>
+          </div>
+        </div>
+        <div class="slide-footer">
+          <span>PaynGuest • Questions &amp; Discussion</span>
+          <span>Slide 11 of 11</span>
+        </div>
+      </section>
+
+      <div class="nav-bar">
+        <button class="btn" id="prevBtn">← Prev</button>
+        <span class="counter" id="counter">1 / 11</span>
+        <button class="btn btn-primary" id="nextBtn">Next →</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const filmstrip = document.getElementById('filmstrip');
+    const counter = document.getElementById('counter');
+    let current = 0;
+
+    slides.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'thumb' + (i === 0 ? ' active' : '');
+      btn.innerHTML = `<div class="thumb-num">Slide ${i + 1}</div><div class="thumb-title">${s.dataset.title}</div>`;
+      btn.onclick = () => goTo(i);
+      filmstrip.appendChild(btn);
+    });
+
+    function goTo(idx) {
+      if (idx < 0 || idx >= slides.length) return;
+      slides[current].classList.remove('active');
+      filmstrip.children[current].classList.remove('active');
+      current = idx;
+      slides[current].classList.add('active');
+      filmstrip.children[current].classList.add('active');
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    document.getElementById('prevBtn').onclick = () => goTo(current - 1);
+    document.getElementById('nextBtn').onclick = () => goTo(current + 1);
+    document.getElementById('toggleSidebarBtn').onclick = () => filmstrip.classList.toggle('hidden');
+    document.getElementById('presentBtn').onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') goTo(current + 1);
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+      if (e.key.toLowerCase() === 'f') document.getElementById('presentBtn').click();
+    });
+
+    const archDetails = {
+      ui: '<strong>UI &amp; GoRouter:</strong> Declarative routing across 14+ screens (<code>UserHomeScreen</code>, <code>OwnerHomeScreen</code>, <code>PgMapScreen</code>, <code>PgDetailsScreen</code>, <code>ComparePgsScreen</code>). Minimalist Aurora UI with Playfair Display &amp; Dancing Script.',
+      state: '<strong>AppStateProvider:</strong> Central <code>ChangeNotifier</code> managing auth state, <code>ownerPgs</code> list, paginated <code>pgList</code>, geolocation, and <code>hive_ce</code> local settings.',
+      services: '<strong>Core Services:</strong> <code>NotificationService</code> (FCM + deep linking), <code>BackendDispatchService</code> (Vercel API + HTML emails), <code>WriteQueueService</code> (offline-safe writes), and <code>SqzCodec</code> (photo compression).',
+      cloud: '<strong>Firebase &amp; Vercel:</strong> Cloud Firestore (<code>pgs</code>, <code>users</code>, <code>pg_owners</code>), Firebase Auth, FCM topic <code>all_users</code>, and Vercel serverless endpoints (<code>/api/send-pg-notification</code>, <code>/api/send-email</code>).'
+    };
+
+    document.querySelectorAll('.arch-node').forEach((node) => {
+      node.onclick = () => {
+        document.querySelectorAll('.arch-node').forEach((n) => n.classList.remove('selected'));
+        node.classList.add('selected');
+        document.getElementById('archDetail').innerHTML = archDetails[node.dataset.layer];
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "447945386307",
+    "project_id": "paynguest-71a35",
+    "storage_bucket": "paynguest-71a35.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:447945386307:android:b3d63faafc2a8f3c0667f6",
+        "android_client_info": {
+          "package_name": "com.sanjay.paynguest"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "447945386307-jr9pm2akrgcg7urmgk2co9lt0f40jubt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sanjay.paynguest",
+            "certificate_hash": "08524966e6c30cae56a8e8156a2fe9d8798c78f0"
+          }
+        },
+        {
+          "client_id": "447945386307-a3vuhu2imurs6nqlcqarn9iu8akga7fq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDgLOlktdiXw4wlMKToPkiM8WpOqh9sTI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "447945386307-a3vuhu2imurs6nqlcqarn9iu8akga7fq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
