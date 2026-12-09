@@ -341,16 +341,24 @@ class AppStateProvider extends ChangeNotifier {
   }
 
   Future<void> signInWithGoogle() async {
-    final googleSignIn = GoogleSignIn();
+    final googleSignIn = GoogleSignIn.instance;
+    await googleSignIn.initialize();
     await googleSignIn.signOut();
-    final googleUser = await googleSignIn.signIn();
-    if (googleUser == null) {
-      throw Exception('Google sign-in was cancelled.');
+    final GoogleSignInAccount googleUser;
+    try {
+      googleUser = await googleSignIn.authenticate();
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw Exception('Google sign-in was cancelled.');
+      }
+      rethrow;
     }
 
-    final googleAuth = await googleUser.authentication;
+    final googleAuth = googleUser.authentication;
+    final authorization = await googleUser.authorizationClient
+        .authorizationForScopes(const ['email']);
     final cred = GoogleAuthProvider.credential(
-      accessToken: googleAuth.accessToken,
+      accessToken: authorization?.accessToken,
       idToken: googleAuth.idToken,
     );
 
