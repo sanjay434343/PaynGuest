@@ -1,8 +1,0 @@
-{
-  "version": 2,
-  "routes": [
-    { "src": "/api/send-pg-notification", "dest": "/api/send-pg-notification.js" },
-    { "src": "/api/send-email", "dest": "/api/send-email.js" },
-    { "src": "/", "dest": "/public/index.html" }
-  ]
-}
